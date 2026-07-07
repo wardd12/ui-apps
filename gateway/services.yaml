@@ -1,0 +1,13 @@
+# Service registry — the gateway's routing table.
+#
+#   <url-key>: <base url of the service>
+#
+# A request to  /api/<url-key>/<rest>  is proxied to  <base url>/<rest>.
+# In Docker Compose, the host is the compose service name. For bare-metal local
+# dev, override with localhost ports (see README) or the SERVICES_JSON env var.
+
+applications: http://applications:8001
+
+# Add more services here, e.g.:
+# devices: http://devices:8002
+# identity: http://identity:8003

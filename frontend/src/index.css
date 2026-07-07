@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+
+  body {
+    @apply bg-bg text-slate-200 font-sans antialiased;
+    background-image:
+      radial-gradient(at 100% 0%, rgba(246,178,61,0.06) 0, transparent 42%),
+      radial-gradient(at 0% 0%, rgba(56,189,248,0.04) 0, transparent 40%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3 { @apply font-display tracking-tight; }
+
+  :focus-visible {
+    outline: 2px solid rgba(246, 178, 61, 0.6);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection { background: rgba(246, 178, 61, 0.25); }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #212c3d; border-radius: 0; }
+  ::-webkit-scrollbar-thumb:hover { background: #324056; }
+}
+
+@layer components {
+  /* ── Surfaces ─────────────────────────────────────────────── */
+  .card {
+    @apply bg-card border border-border rounded-lg shadow-card;
+  }
+  .card-hover {
+    @apply card transition-colors duration-200;
+  }
+  .card-hover:hover { @apply border-border-hi; }
+  .glass-card       { @apply card; }
+  .glass-card-hover { @apply card-hover; }
+
+  /* ── Console typography ───────────────────────────────────── */
+  .stat-number {
+    @apply font-display text-4xl font-bold tracking-tight text-slate-50;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout {
+    @apply font-mono tabular-nums;
+  }
+  /* System-label eyebrow — mono, with a leading // that reads as a console comment */
+  .eyebrow {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500;
+  }
+  .eyebrow::before { content: '// '; @apply text-signal/60; }
+  .eyebrow-plain {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500;
+  }
+
+  /* ── LED status dot — encodes metric health ──────────────── */
+  .led {
+    @apply inline-block h-2 w-2 rounded-full flex-shrink-0;
+    box-shadow: 0 0 8px 0 currentColor;
+  }
+  .led-green  { @apply text-green bg-green; }
+  .led-amber  { @apply text-amber bg-amber animate-pulse-led; }
+  .led-red    { @apply text-red bg-red animate-pulse-led; }
+  .led-signal { @apply text-signal bg-signal; }
+  .led-off    { @apply text-slate-600 bg-slate-600; box-shadow: none; }
+
+  /* ── Badges ───────────────────────────────────────────────── */
+  .badge-compliant    { @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-green-dim text-green-light border border-green/25; }
+  .badge-noncompliant { @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-red-dim text-red-light border border-red/25; }
+  .badge-error        { @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-dim text-amber-light border border-amber/25; }
+  .badge-unknown      { @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface text-slate-400 border border-border; }
+
+  .icon-chip { @apply flex items-center justify-center rounded-md border border-border-hi; }
+
+  /* ── Navigation ───────────────────────────────────────────── */
+  .nav-item {
+    @apply relative flex items-center gap-3 px-3 py-2 rounded-md text-[13px] font-medium text-slate-400
+           transition-colors duration-150 cursor-pointer select-none;
+  }
+  .nav-item:hover { @apply bg-white/[0.03] text-slate-100; }
+  .nav-item.active { @apply text-slate-50 bg-signal/[0.08]; }
+  .nav-item.active::before {
+    content: '';
+    @apply absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-r bg-signal;
+    box-shadow: 0 0 10px 0 theme('colors.signal.DEFAULT');
+  }
+
+  .nav-sub {
+    @apply relative flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-md text-[13px] text-slate-500
+           transition-colors duration-150 cursor-pointer select-none;
+  }
+  .nav-sub:hover { @apply text-slate-200; }
+  .nav-sub.active { @apply text-signal-light font-medium; }
+  .nav-sub.active::before {
+    content: '';
+    @apply absolute left-[19px] top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-signal;
+    box-shadow: 0 0 8px 0 theme('colors.signal.DEFAULT');
+  }
+
+  .page-enter { @apply animate-slide-up; }
+
+  /* A row of stats separated by hairlines — not a grid of boxes. */
+  .stat-strip {
+    @apply flex flex-wrap divide-x divide-border border-y border-border;
+  }
+
+  /* ── Radar sweep — a light that patrols the ribbon's top rule ── */
+  .ribbon-sweep {
+    @apply pointer-events-none absolute top-0 h-px w-1/4;
+    background: linear-gradient(90deg, transparent, rgba(246,178,61,0.9), transparent);
+    animation: sweep 7s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  @keyframes sweep {
+    0%   { left: -25%; opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+
+  /* ── Device wall node ─────────────────────────────────────── */
+  .node {
+    @apply relative rounded-[3px] cursor-pointer transition-transform duration-150;
+    animation: nodeBoot 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .node:hover { transform: scale(1.35); z-index: 10; }
+  .node-green { @apply bg-green/80; box-shadow: 0 0 6px 0 rgba(52,211,153,0.5); }
+  .node-red   { @apply bg-red; box-shadow: 0 0 8px 0 rgba(242,85,95,0.7); animation: nodeBoot 0.45s cubic-bezier(0.16,1,0.3,1) both, pulseLed 2.2s ease-in-out infinite; }
+  .node-amber { @apply bg-amber; box-shadow: 0 0 8px 0 rgba(255,154,61,0.7); animation: nodeBoot 0.45s cubic-bezier(0.16,1,0.3,1) both, pulseLed 2.2s ease-in-out infinite; }
+  @keyframes nodeBoot {
+    from { opacity: 0; transform: scale(0.4); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Dense walls (800+ nodes): glows and pulses would mean thousands of
+     animated shadows — flatten to plain color chips. */
+  .nodes-flat .node { box-shadow: none; }
+  .nodes-flat .node-red,
+  .nodes-flat .node-amber {
+    animation: nodeBoot 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .nodes-flat .node:hover { transform: scale(1.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up, .animate-fade-in, .animate-pulse-led,
+  .ribbon-sweep, .node, .node-red, .node-amber {
+    animation: none !important;
+  }
+  .card-hover, .node { transition: none; }
+}

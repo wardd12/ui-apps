@@ -1,0 +1,36 @@
+# Fleet Platform — full stack in one command:  docker compose up --build
+#
+#   frontend (5173) ──/api──► gateway (8080) ──► applications (8001)
+#
+# The browser only ever hits the frontend; the frontend proxies /api to the
+# gateway; the gateway fans out to services by name. Add a service by copying
+# services/_template, adding a block below, and one line to gateway/services.yaml.
+
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      # Registry can also be supplied inline (wins over services.yaml):
+      # SERVICES_JSON: '{"applications":"http://applications:8001"}'
+      GATEWAY_ALLOW_ORIGINS: "http://localhost:5173"
+    depends_on:
+      - applications
+
+  applications:
+    build: ./services/applications
+    environment:
+      USE_MOCK_DATA: "true"
+    # No published port: reached only via the gateway (internal network).
+    expose:
+      - "8001"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_GATEWAY_URL: "http://gateway:8080"
+    depends_on:
+      - gateway
